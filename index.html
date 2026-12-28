@@ -1,0 +1,777 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OneGame 幸運抽獎機 | Google Sheets 連動版</title>
+    <!-- 引入 Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 引入 Tone.js 產生遊戲音效 (免外部音檔) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+    <!-- 引入 Canvas Confetti 彩帶特效 -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <!-- 引入 Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700;900&family=Orbitron:wght@700;900&display=swap" rel="stylesheet">
+    
+    <style>
+        /* 自訂遊戲風格樣式 (淺色系、黑字高對比) */
+        body {
+            font-family: 'Noto Sans TC', sans-serif;
+            background: linear-gradient(135deg, #f8fafc 0%, #e0f2fe 50%, #f1f5f9 100%);
+            color: #0f172a;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .font-display {
+            font-family: 'Orbitron', 'Noto Sans TC', sans-serif;
+        }
+
+        /* 淺色卡片質感 */
+        .neon-box {
+            background: rgba(255, 255, 255, 0.92);
+            backdrop-filter: blur(12px);
+            border: 2px solid #cbd5e1;
+            box-shadow: 0 10px 25px rgba(15, 23, 42, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.8);
+        }
+
+        .neon-text-cyan {
+            text-shadow: 0 2px 4px rgba(15, 23, 42, 0.08);
+        }
+
+        .neon-text-gold {
+            text-shadow: 0 2px 8px rgba(217, 119, 6, 0.25);
+        }
+
+        /* OneGame 核心按鈕特效 */
+        .btn-onegame {
+            background: linear-gradient(135deg, #f59e0b 0%, #ea580c 100%);
+            box-shadow: 0 8px 0 #9a3412, 0 15px 30px rgba(234, 88, 12, 0.3);
+            transition: all 0.1s ease;
+        }
+
+        .btn-onegame:hover:not(:disabled) {
+            filter: brightness(1.08);
+            transform: translateY(-2px);
+            box-shadow: 0 10px 0 #9a3412, 0 20px 35px rgba(234, 88, 12, 0.4);
+        }
+
+        .btn-onegame:active:not(:disabled) {
+            transform: translateY(6px);
+            box-shadow: 0 2px 0 #9a3412, 0 5px 15px rgba(234, 88, 12, 0.3);
+        }
+
+        .btn-onegame:disabled {
+            background: #94a3b8;
+            box-shadow: 0 6px 0 #64748b;
+            cursor: not-allowed;
+            opacity: 0.8;
+        }
+
+        /* 拉霸機視窗 (淺色系) */
+        .slot-window {
+            background: linear-gradient(180deg, #e2e8f0 0%, #f8fafc 18%, #ffffff 50%, #f8fafc 82%, #e2e8f0 100%);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .slot-window::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: repeating-linear-gradient(
+                0deg,
+                rgba(15, 23, 42, 0.02) 0px,
+                rgba(15, 23, 42, 0.02) 1px,
+                transparent 1px,
+                transparent 3px
+            );
+            pointer-events: none;
+        }
+
+        /* 閃爍動畫 */
+        @keyframes pulse-winner {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.06); }
+        }
+        .animate-winner {
+            animation: pulse-winner 0.8s ease-in-out infinite;
+        }
+    </style>
+</head>
+<body class="flex flex-col items-center justify-between p-4 sm:p-6">
+
+    <!-- 頂部標題與狀態列 -->
+    <header class="w-full max-w-4xl flex flex-col sm:flex-row items-center justify-between gap-4 mb-6">
+        <div class="flex flex-col sm:flex-row items-center gap-3 text-center sm:text-left">
+            <!-- 依據圖片9.png繪製的臺北市教師研習中心向量 Logo -->
+            <div class="w-24 h-16 sm:w-28 sm:h-20 bg-white rounded-xl border border-slate-300 shadow-sm p-1 flex items-center justify-center shrink-0">
+                <svg viewBox="0 0 220 140" class="w-full h-full" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="#0f172a" stroke-linecap="round" stroke-linejoin="round" aria-label="臺北市教師研習中心 Logo">
+                    <!-- 後方山稜線 (陽明山意象) -->
+                    <path d="M 15 80 Q 45 35 80 42 Q 100 45 110 60" stroke-width="3.5" />
+                    <path d="M 75 40 Q 95 20 125 18 Q 145 15 162 42" stroke-width="3.5" />
+                    <path d="M 162 42 Q 182 48 198 62" stroke-width="2.5" />
+                    <!-- 建築主體屋頂與山牆 -->
+                    <path d="M 102 68 L 116 58 L 130 68" stroke-width="3" fill="#ffffff" />
+                    <rect x="108" y="65" width="16" height="9" stroke-width="2" fill="#ffffff" />
+                    <!-- 右側主斜屋頂與山牆 -->
+                    <path d="M 140 62 L 158 45 L 195 62" stroke-width="3" fill="#ffffff" />
+                    <path d="M 142 62 L 142 105 L 160 105 L 160 55" stroke-width="2.5" fill="#ffffff" />
+                    <!-- 中央長屋頂 -->
+                    <path d="M 92 75 L 145 62 L 142 82 L 95 92 Z" stroke-width="2.5" fill="#ffffff" />
+                    <!-- 左側前突山牆 -->
+                    <path d="M 75 90 L 90 70 L 106 88" stroke-width="3" fill="#ffffff" />
+                    <path d="M 80 86 L 80 112 L 102 112 L 102 86" stroke-width="2.5" fill="#ffffff" />
+                    <!-- 窗戶與建築立面線條 -->
+                    <line x1="86" y1="88" x2="86" y2="108" stroke-width="2" />
+                    <line x1="94" y1="88" x2="94" y2="108" stroke-width="2" />
+                    <line x1="112" y1="80" x2="112" y2="100" stroke-width="2" />
+                    <line x1="122" y1="77" x2="122" y2="98" stroke-width="2" />
+                    <line x1="132" y1="74" x2="132" y2="95" stroke-width="2" />
+                    <line x1="149" y1="65" x2="149" y2="95" stroke-width="2.2" />
+                    <line x1="154" y1="62" x2="154" y2="95" stroke-width="2.2" />
+                    <!-- 入口玄關 -->
+                    <path d="M 65 112 L 95 102 L 118 110 L 88 122 Z" stroke-width="2.5" fill="#ffffff" />
+                    <path d="M 72 115 L 72 128 M 90 120 L 90 130 M 110 112 L 110 124" stroke-width="2.5" />
+                    <!-- 前景樹叢意象 -->
+                    <path d="M 22 108 Q 26 90 32 102 Q 38 85 45 102 Q 52 88 58 106 Q 64 95 70 112" stroke-width="2.5" fill="#0f172a" />
+                    <path d="M 118 125 Q 124 90 130 112 Q 136 82 142 110 Q 148 88 154 115 Q 160 95 168 120" stroke-width="2.5" fill="#0f172a" />
+                    <line x1="18" y1="128" x2="200" y2="128" stroke-width="2" />
+                </svg>
+            </div>
+            <div>
+                <div class="inline-flex items-center gap-2 px-3 py-0.5 rounded-full bg-sky-100 border border-sky-300 text-sky-900 text-xs font-bold tracking-wider mb-1">
+                    <span class="w-2 h-2 rounded-full bg-sky-600 animate-ping"></span>
+                    臺北市教師研習中心
+                </div>
+                <h1 class="text-2xl sm:text-3xl font-black tracking-tight text-slate-900 neon-text-cyan">
+                    幸運大抽獎
+                </h1>
+            </div>
+        </div>
+
+        <!-- 工具列按鈕 -->
+        <div class="flex flex-wrap items-center justify-center gap-2">
+            <button id="btn-sound" class="px-3 py-2 rounded-xl bg-white hover:bg-slate-100 border border-slate-300 text-slate-900 text-sm font-bold flex items-center gap-1.5 shadow-sm transition" title="開關音效">
+                <span id="sound-icon">🔊</span>
+                <span class="hidden sm:inline">音效開</span>
+            </button>
+            <button id="btn-reload" class="px-3 py-2 rounded-xl bg-sky-50 hover:bg-sky-100 border border-sky-300 text-sky-900 text-sm font-bold flex items-center gap-1.5 shadow-sm transition">
+                🔄 重新抓取試算表
+            </button>
+            <button id="btn-settings" class="px-3 py-2 rounded-xl bg-white hover:bg-slate-100 border border-slate-300 text-slate-900 text-sm font-bold flex items-center gap-1.5 shadow-sm transition">
+                ⚙️ 名單與設定
+            </button>
+        </div>
+    </header>
+
+    <!-- 主遊戲區 -->
+    <main class="w-full max-w-4xl flex-1 flex flex-col items-center justify-center gap-6">
+        
+        <!-- 試算表連線狀態與統計卡片 -->
+        <div class="w-full grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <div class="neon-box rounded-2xl p-3 text-center">
+                <div class="text-xs text-slate-600 font-bold mb-1">資料來源</div>
+                <div id="stat-source" class="text-sm font-bold text-sky-800 truncate">連線中...</div>
+            </div>
+            <div class="neon-box rounded-2xl p-3 text-center">
+                <div class="text-xs text-slate-600 font-bold mb-1">總名單數</div>
+                <div id="stat-total" class="text-xl font-black text-slate-900 font-display">0</div>
+            </div>
+            <div class="neon-box rounded-2xl p-3 text-center">
+                <div class="text-xs text-slate-600 font-bold mb-1">剩餘可抽</div>
+                <div id="stat-remaining" class="text-xl font-black text-emerald-700 font-display">0</div>
+            </div>
+            <div class="neon-box rounded-2xl p-3 text-center">
+                <div class="text-xs text-slate-600 font-bold mb-1">已抽出人數</div>
+                <div id="stat-drawn" class="text-xl font-black text-amber-700 font-display">0</div>
+            </div>
+        </div>
+
+        <!-- OneGame 抽獎顯示舞台 -->
+        <div class="w-full neon-box rounded-3xl p-4 sm:p-8 flex flex-col items-center gap-6 relative">
+            <!-- 狀態提示標籤 -->
+            <div id="stage-badge" class="px-4 py-1 rounded-full bg-slate-100 border border-slate-300 text-slate-800 text-xs sm:text-sm font-bold tracking-widest">
+                準備就緒
+            </div>
+
+            <!-- 滾動顯示框 -->
+            <div class="w-full h-44 sm:h-56 slot-window rounded-2xl border-2 border-sky-400 flex flex-col items-center justify-center px-4 text-center shadow-inner">
+                <div id="display-sub" class="text-sm sm:text-lg text-slate-700 font-bold mb-2 h-6">
+                    點擊下方按鈕開始抽獎
+                </div>
+                <div id="display-main" class="text-4xl sm:text-6xl font-black text-slate-900 tracking-wider break-all transition-transform duration-100">
+                    ???
+                </div>
+            </div>
+
+            <!-- 選項控制 -->
+            <div class="flex flex-wrap items-center justify-center gap-4 text-sm text-slate-800">
+                <label class="flex items-center gap-2 cursor-pointer select-none bg-slate-100 px-3 py-1.5 rounded-lg border border-slate-300 font-bold">
+                    <input type="checkbox" id="opt-no-repeat" checked class="w-4 h-4 accent-sky-600 rounded">
+                    <span>排除已得獎者（不重複抽）</span>
+                </label>
+                <div id="winner-counter" class="text-slate-600 text-xs font-mono">
+                    Sheet ID: 1Qj4DHgIV...0dQ
+                </div>
+            </div>
+
+            <!-- 核心一鍵抽獎大按鈕 -->
+            <button id="btn-draw" class="btn-onegame w-full sm:w-80 py-5 rounded-2xl text-2xl sm:text-3xl font-black text-white tracking-widest select-none cursor-pointer">
+                🎰 立即抽獎！
+            </button>
+        </div>
+
+        <!-- 得獎紀錄區 -->
+        <section class="w-full neon-box rounded-2xl p-4 sm:p-6">
+            <div class="flex items-center justify-between mb-4">
+                <h2 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+                    🏆 得獎英雄榜
+                </h2>
+                <div class="flex items-center gap-2">
+                    <button id="btn-copy-winners" class="px-3 py-1.5 rounded-lg bg-white hover:bg-slate-100 text-xs font-bold text-slate-900 border border-slate-300 shadow-sm transition">
+                        📋 複製名單
+                    </button>
+                    <button id="btn-reset-winners" class="px-3 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-xs font-bold text-rose-800 border border-rose-300 transition">
+                        🗑️ 重置紀錄
+                    </button>
+                </div>
+            </div>
+            
+            <div id="winners-list" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3 max-h-60 overflow-y-auto pr-1">
+                <div id="winners-empty" class="col-span-full text-center text-slate-500 py-6 text-sm font-medium">
+                    尚未抽出任何得獎者，快按下抽獎按鈕吧！
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- 自訂提示訊息框 (取代 alert) -->
+    <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-5 py-3 rounded-xl bg-white border border-sky-400 text-slate-900 font-bold text-sm shadow-2xl opacity-0 pointer-events-none transition-all duration-300">
+        訊息內容
+    </div>
+
+    <!-- 設定與手動名單 Modal -->
+    <div id="settings-modal" class="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm hidden items-center justify-center p-4">
+        <div class="w-full max-w-lg neon-box rounded-3xl p-6 flex flex-col gap-4 max-h-[90vh] overflow-y-auto text-slate-900">
+            <div class="flex items-center justify-between">
+                <h3 class="text-xl font-black text-slate-900">⚙️ Google 試算表與名單設定</h3>
+                <button id="btn-close-modal" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold">✕</button>
+            </div>
+
+            <div class="text-xs text-slate-800 bg-sky-50 border border-sky-200 p-3 rounded-xl leading-relaxed">
+                💡 <strong>如何讓網頁自動讀取 Google 試算表？</strong><br>
+                請開啟您的 Google 試算表 → 點擊右上角「共用」→ 將一般存取權設為「<strong>知道連結的任何人</strong>」(檢視者即可)。網頁會自動讀取第一欄(或標題欄位)作為抽獎名單！
+            </div>
+
+            <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Google 試算表 ID</label>
+                <div class="flex gap-2">
+                    <input type="text" id="input-sheet-id" value="1Qj4DHgIVdntXBw2SUO3jnHsPRtjl0s1EX-5p7HIX0dQ" 
+                        class="flex-1 bg-white border border-slate-300 rounded-xl px-3 py-2 text-sm text-slate-900 focus:outline-none focus:border-sky-500 font-mono">
+                    <button id="btn-apply-sheet" class="px-4 py-2 bg-sky-600 hover:bg-sky-700 rounded-xl text-sm font-bold text-white transition">
+                        抓取
+                    </button>
+                </div>
+            </div>
+
+            <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">工作表名稱（選填，留空則抓第一個分頁）</label>
+                <input type="text" id="input-sheet-name" placeholder="例如：工作表1 或 名單" 
+                    class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-sm text-slate-900 focus:outline-none focus:border-sky-500">
+            </div>
+
+            <div class="border-t border-slate-200 pt-3">
+                <label class="block text-xs font-bold text-slate-700 mb-1">備用方案：手動貼上/編輯名單（每行一位）</label>
+                <textarea id="textarea-manual" rows="6" placeholder="王小明&#10;陳小美&#10;林大華"
+                    class="w-full bg-white border border-slate-300 rounded-xl p-3 text-sm text-slate-900 focus:outline-none focus:border-sky-500 font-mono"></textarea>
+                <div class="flex justify-end gap-2 mt-2">
+                    <button id="btn-load-demo" class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 border border-slate-300 rounded-lg text-xs font-bold text-slate-800">
+                        載入示範名單
+                    </button>
+                    <button id="btn-apply-manual" class="px-4 py-1.5 bg-emerald-600 hover:bg-emerald-700 rounded-lg text-xs font-bold text-white">
+                        套用手動名單
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer class="w-full max-w-4xl text-center text-xs text-slate-600 mt-6 py-2 font-medium">
+        臺北市教師研習中心 • OneGame 幸運抽獎機
+    </footer>
+
+    <script>
+        // ==========================================
+        // 狀態管理與設定
+        // ==========================================
+        const DEFAULT_SHEET_ID = '1Qj4DHgIVdntXBw2SUO3jnHsPRtjl0s1EX-5p7HIX0dQ';
+        
+        const state = {
+            sheetId: DEFAULT_SHEET_ID,
+            sheetName: '',
+            allParticipants: [], // 格式: { id, name, sub }
+            winners: [],         // 格式: { order, name, sub, time }
+            isDrawing: false,
+            soundEnabled: true,
+            sourceLabel: '尚未載入'
+        };
+
+        // DOM 元素快取
+        const el = {
+            statSource: document.getElementById('stat-source'),
+            statTotal: document.getElementById('stat-total'),
+            statRemaining: document.getElementById('stat-remaining'),
+            statDrawn: document.getElementById('stat-drawn'),
+            stageBadge: document.getElementById('stage-badge'),
+            displayMain: document.getElementById('display-main'),
+            displaySub: document.getElementById('display-sub'),
+            btnDraw: document.getElementById('btn-draw'),
+            btnSound: document.getElementById('btn-sound'),
+            soundIcon: document.getElementById('sound-icon'),
+            btnReload: document.getElementById('btn-reload'),
+            btnSettings: document.getElementById('btn-settings'),
+            optNoRepeat: document.getElementById('opt-no-repeat'),
+            winnersList: document.getElementById('winners-list'),
+            winnersEmpty: document.getElementById('winners-empty'),
+            btnCopyWinners: document.getElementById('btn-copy-winners'),
+            btnResetWinners: document.getElementById('btn-reset-winners'),
+            toast: document.getElementById('toast'),
+            // Modal
+            modal: document.getElementById('settings-modal'),
+            btnCloseModal: document.getElementById('btn-close-modal'),
+            inputSheetId: document.getElementById('input-sheet-id'),
+            inputSheetName: document.getElementById('input-sheet-name'),
+            btnApplySheet: document.getElementById('btn-apply-sheet'),
+            textareaManual: document.getElementById('textarea-manual'),
+            btnApplyManual: document.getElementById('btn-apply-manual'),
+            btnLoadDemo: document.getElementById('btn-load-demo'),
+            winnerCounter: document.getElementById('winner-counter')
+        };
+
+        // ==========================================
+        // 音效系統 (Tone.js)
+        // ==========================================
+        let synth = null;
+        function ensureAudio() {
+            if (!state.soundEnabled) return;
+            try {
+                if (Tone.context.state !== 'running') {
+                    Tone.start();
+                }
+                if (!synth) {
+                    synth = new Tone.PolySynth(Tone.Synth).toDestination();
+                    synth.volume.value = -8;
+                }
+            } catch (e) {
+                console.warn('音效初始化失敗:', e);
+            }
+        }
+
+        function playTickSound(pitch = 'C5') {
+            if (!state.soundEnabled || !synth) return;
+            try {
+                synth.triggerAttackRelease(pitch, '32n');
+            } catch (e) {}
+        }
+
+        function playWinSound() {
+            if (!state.soundEnabled || !synth) return;
+            try {
+                const now = Tone.now();
+                synth.triggerAttackRelease(['C5', 'E5', 'G5'], '8n', now);
+                synth.triggerAttackRelease(['E5', 'G5', 'B5'], '8n', now + 0.12);
+                synth.triggerAttackRelease(['C6', 'E6', 'G6'], '2n', now + 0.24);
+            } catch (e) {}
+        }
+
+        // ==========================================
+        // 提示訊息 (Toast)
+        // ==========================================
+        let toastTimer = null;
+        function showToast(msg, isError = false) {
+            el.toast.textContent = msg;
+            el.toast.className = `fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-5 py-3 rounded-xl font-bold text-sm shadow-2xl transition-all duration-300 ${
+                isError 
+                    ? 'bg-rose-50 border border-rose-400 text-rose-900' 
+                    : 'bg-white border border-sky-400 text-slate-900'
+            }`;
+            el.toast.style.opacity = '1';
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                el.toast.style.opacity = '0';
+            }, 3000);
+        }
+
+        // ==========================================
+        // Google 試算表讀取邏輯 (GViz JSON API)
+        // ==========================================
+        async function fetchGoogleSheet(sheetId, sheetName = '') {
+            el.statSource.textContent = '連線讀取中...';
+            el.stageBadge.textContent = '正在同步 Google 試算表';
+            
+            const baseUrl = `https://docs.google.com/spreadsheets/d/${encodeURIComponent(sheetId)}/gviz/tq?tqx=out:json`;
+            const url = sheetName ? `${baseUrl}&sheet=${encodeURIComponent(sheetName)}` : baseUrl;
+
+            try {
+                const response = await fetch(url);
+                if (!response.ok) throw new Error('HTTP 狀態錯誤: ' + response.status);
+                const text = await response.text();
+                
+                // 解析 Google Visualization API 的 JSONP 回應
+                const jsonMatch = text.match(/google\.visualization\.Query\.setResponse\(([\s\S]*)\);/);
+                if (!jsonMatch || !jsonMatch[1]) {
+                    throw new Error('試算表格式無法解析，請確認是否已設為「知道連結的任何人均可檢視」');
+                }
+                
+                const data = JSON.parse(jsonMatch[1]);
+                if (data.status === 'error') {
+                    throw new Error(data.errors?.[0]?.detailed_message || '讀取試算表發生錯誤');
+                }
+
+                const rows = data.table?.rows || [];
+                const participants = [];
+
+                rows.forEach((row, index) => {
+                    if (!row.c) return;
+                    // 抓取第一欄作為主要名稱，第二欄（若有）作為副標題/部門/編號
+                    const c0 = row.c[0];
+                    const c1 = row.c[1];
+                    const mainVal = c0 && c0.v !== null && c0.v !== undefined ? String(c0.f || c0.v).trim() : '';
+                    const subVal = c1 && c1.v !== null && c1.v !== undefined ? String(c1.f || c1.v).trim() : '';
+
+                    if (mainVal !== '') {
+                        participants.push({
+                            id: `row_${index}_${mainVal}`,
+                            name: mainVal,
+                            sub: subVal
+                        });
+                    }
+                });
+
+                if (participants.length === 0) {
+                    throw new Error('試算表內找不到有效名單資料');
+                }
+
+                state.sheetId = sheetId;
+                state.sheetName = sheetName;
+                state.allParticipants = participants;
+                state.sourceLabel = 'Google 試算表';
+                el.winnerCounter.textContent = `Sheet ID: ${sheetId.slice(0, 8)}...${sheetId.slice(-4)}`;
+                
+                // 同步更新手動編輯區供查看
+                el.textareaManual.value = participants.map(p => p.sub ? `${p.name},${p.sub}` : p.name).join('\n');
+
+                updateUI();
+                el.stageBadge.textContent = '同步成功 • 準備抽獎';
+                showToast(`成功從 Google 試算表載入 ${participants.length} 筆名單！`);
+
+            } catch (err) {
+                console.error('Google Sheets 讀取失敗:', err);
+                showToast('無法直接讀取試算表，已切換至備用示範名單（可至設定查看）', true);
+                if (state.allParticipants.length === 0) {
+                    loadDemoData();
+                } else {
+                    el.statSource.textContent = state.sourceLabel;
+                    el.stageBadge.textContent = '準備就緒';
+                }
+            }
+        }
+
+        // 載入備用示範名單
+        function loadDemoData() {
+            const demos = [
+                '王小明,研發部', '陳小美,行銷部', '林大華,設計部', '張志偉,業務部',
+                '李佳穎,人資部', '黃建國,財務部', '吳淑芬,客服部', '蔡俊傑,產品部',
+                '許雅婷,營運部', '鄭家豪,研發部', '謝佩珊,行銷部', '洪冠宇,設計部'
+            ];
+            state.allParticipants = demos.map((line, i) => {
+                const [name, sub] = line.split(',');
+                return { id: `demo_${i}`, name, sub: sub || '' };
+            });
+            state.sourceLabel = '示範名單';
+            el.textareaManual.value = demos.join('\n');
+            updateUI();
+            el.stageBadge.textContent = '準備就緒 (示範模式)';
+        }
+
+        // 取得目前可抽獎的名單池
+        function getAvailablePool() {
+            if (!el.optNoRepeat.checked) {
+                return state.allParticipants;
+            }
+            const wonIds = new Set(state.winners.map(w => w.id));
+            return state.allParticipants.filter(p => !wonIds.has(p.id));
+        }
+
+        // 更新統計與介面
+        function updateUI() {
+            const pool = getAvailablePool();
+            el.statSource.textContent = state.sourceLabel;
+            el.statTotal.textContent = state.allParticipants.length;
+            el.statRemaining.textContent = pool.length;
+            el.statDrawn.textContent = state.winners.length;
+
+            // 繪製得獎名單
+            if (state.winners.length === 0) {
+                el.winnersEmpty.classList.remove('hidden');
+                // 移除其他卡片
+                Array.from(el.winnersList.children).forEach(child => {
+                    if (child.id !== 'winners-empty') child.remove();
+                });
+            } else {
+                el.winnersEmpty.classList.add('hidden');
+                // 清空後重新渲染（最新的放最前面）
+                el.winnersList.innerHTML = '';
+                [...state.winners].reverse().forEach(w => {
+                    const card = document.createElement('div');
+                    card.className = 'flex items-center gap-3 p-3 rounded-xl bg-amber-50 border border-amber-300 shadow-sm';
+                    card.innerHTML = `
+                        <div class="w-8 h-8 rounded-full bg-amber-200 border border-amber-400 text-amber-900 font-black flex items-center justify-center text-sm shrink-0">
+                            #${w.order}
+                        </div>
+                        <div class="min-w-0 flex-1">
+                            <div class="font-bold text-slate-900 truncate">${escapeHtml(w.name)}</div>
+                            ${w.sub ? `<div class="text-xs text-sky-800 truncate">${escapeHtml(w.sub)}</div>` : ''}
+                        </div>
+                    `;
+                    el.winnersList.appendChild(card);
+                });
+            }
+        }
+
+        function escapeHtml(str) {
+            return String(str).replace(/[&<>"']/g, m => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+            })[m]);
+        }
+
+        // ==========================================
+        // OneGame 核心抽獎動畫與邏輯
+        // ==========================================
+        function triggerDraw() {
+            if (state.isDrawing) return;
+            ensureAudio();
+
+            const pool = getAvailablePool();
+            if (pool.length === 0) {
+                showToast('所有名單都已經抽完囉！請重置紀錄或取消勾選「不重複抽」。', true);
+                return;
+            }
+
+            state.isDrawing = true;
+            el.btnDraw.disabled = true;
+            el.btnDraw.textContent = '抽獎中...';
+            el.displayMain.classList.remove('animate-winner', 'text-amber-600', 'neon-text-gold');
+            el.displayMain.classList.add('text-slate-900');
+            el.stageBadge.textContent = '🔥 命運輪盤高速運轉中 🔥';
+            el.stageBadge.className = 'px-4 py-1 rounded-full bg-amber-100 border border-amber-400 text-amber-900 text-xs sm:text-sm font-bold tracking-widest animate-pulse';
+
+            // 預先決定最終得獎者
+            const winnerIndex = Math.floor(Math.random() * pool.length);
+            const winner = pool[winnerIndex];
+
+            // 動畫參數：先快後慢的拉霸減速效果
+            const totalSteps = 32;
+            let step = 0;
+
+            function runStep() {
+                step++;
+                if (step < totalSteps) {
+                    const randItem = pool[Math.floor(Math.random() * pool.length)];
+                    el.displayMain.textContent = randItem.name;
+                    el.displaySub.textContent = randItem.sub || '抽獎進行中...';
+                    
+                    // 播放滴答音效
+                    const notes = ['C5', 'D5', 'E5', 'G5'];
+                    playTickSound(notes[step % notes.length]);
+
+                    // 計算下一步延遲時間（漸進減速）
+                    const progress = step / totalSteps;
+                    const delay = 40 + Math.pow(progress, 3) * 380;
+                    setTimeout(runStep, delay);
+                } else {
+                    // 揭曉最終得獎者！
+                    finalizeWinner(winner);
+                }
+            }
+
+            runStep();
+        }
+
+        function finalizeWinner(winner) {
+            el.displayMain.textContent = winner.name;
+            el.displaySub.textContent = winner.sub ? `🎉 恭喜獲得大獎 (${winner.sub}) 🎉` : '🎉 恭喜成為幸運得獎者！ 🎉';
+            el.displayMain.classList.remove('text-slate-900');
+            el.displayMain.classList.add('text-amber-600', 'neon-text-gold', 'animate-winner');
+
+            el.stageBadge.textContent = '🏆 恭喜得獎！ 🏆';
+            el.stageBadge.className = 'px-4 py-1 rounded-full bg-emerald-100 border border-emerald-400 text-emerald-900 text-xs sm:text-sm font-bold tracking-widest';
+
+            // 紀錄得獎者
+            state.winners.push({
+                id: winner.id,
+                order: state.winners.length + 1,
+                name: winner.name,
+                sub: winner.sub,
+                time: new Date().toLocaleTimeString('zh-TW', { hour12: false })
+            });
+
+            playWinSound();
+            launchConfetti();
+
+            state.isDrawing = false;
+            el.btnDraw.disabled = false;
+            el.btnDraw.textContent = '🎰 再抽下一位！';
+            updateUI();
+        }
+
+        // 彩帶慶祝特效
+        function launchConfetti() {
+            if (typeof confetti !== 'function') return;
+            const duration = 1800;
+            const end = Date.now() + duration;
+
+            (function frame() {
+                confetti({
+                    particleCount: 5,
+                    angle: 60,
+                    spread: 55,
+                    origin: { x: 0, y: 0.7 },
+                    colors: ['#f59e0b', '#38bdf8', '#10b981', '#f43f5e']
+                });
+                confetti({
+                    particleCount: 5,
+                    angle: 120,
+                    spread: 55,
+                    origin: { x: 1, y: 0.7 },
+                    colors: ['#f59e0b', '#38bdf8', '#10b981', '#f43f5e']
+                });
+                if (Date.now() < end) {
+                    requestAnimationFrame(frame);
+                }
+            }());
+        }
+
+        // ==========================================
+        // 事件綁定
+        // ==========================================
+        el.btnDraw.addEventListener('click', triggerDraw);
+
+        // 支援空白鍵快速抽獎
+        window.addEventListener('keydown', (e) => {
+            if (e.code === 'Space' && el.modal.classList.contains('hidden')) {
+                e.preventDefault();
+                triggerDraw();
+            }
+        });
+
+        // 音效開關
+        el.btnSound.addEventListener('click', () => {
+            state.soundEnabled = !state.soundEnabled;
+            el.soundIcon.textContent = state.soundEnabled ? '🔊' : '🔇';
+            el.btnSound.querySelector('span:last-child').textContent = state.soundEnabled ? '音效開' : '音效關';
+        });
+
+        // 重新抓取
+        el.btnReload.addEventListener('click', () => {
+            fetchGoogleSheet(state.sheetId, state.sheetName);
+        });
+
+        // 開關 Modal
+        el.btnSettings.addEventListener('click', () => {
+            el.modal.classList.remove('hidden');
+            el.modal.classList.add('flex');
+        });
+        el.btnCloseModal.addEventListener('click', () => {
+            el.modal.classList.add('hidden');
+            el.modal.classList.remove('flex');
+        });
+
+        // 套用 Google Sheet ID
+        el.btnApplySheet.addEventListener('click', () => {
+            const newId = el.inputSheetId.value.trim();
+            const newName = el.inputSheetName.value.trim();
+            if (!newId) {
+                showToast('請輸入有效的 Google 試算表 ID', true);
+                return;
+            }
+            el.modal.classList.add('hidden');
+            el.modal.classList.remove('flex');
+            fetchGoogleSheet(newId, newName);
+        });
+
+        // 套用手動名單
+        el.btnApplyManual.addEventListener('click', () => {
+            const raw = el.textareaManual.value.trim();
+            if (!raw) {
+                showToast('手動名單不能為空', true);
+                return;
+            }
+            const lines = raw.split(/\r?\n/).map(l => l.trim()).filter(l => l !== '');
+            state.allParticipants = lines.map((line, i) => {
+                const parts = line.split(/[,，\t]/);
+                return {
+                    id: `manual_${i}_${parts[0]}`,
+                    name: parts[0].trim(),
+                    sub: parts[1] ? parts[1].trim() : ''
+                };
+            });
+            state.sourceLabel = '手動匯入';
+            el.modal.classList.add('hidden');
+            el.modal.classList.remove('flex');
+            updateUI();
+            showToast(`已套用 ${state.allParticipants.length} 筆手動名單！`);
+        });
+
+        // 載入示範名單按鈕
+        el.btnLoadDemo.addEventListener('click', () => {
+            loadDemoData();
+            el.modal.classList.add('hidden');
+            el.modal.classList.remove('flex');
+            showToast('已載入示範名單！');
+        });
+
+        // 不重複抽切換
+        el.optNoRepeat.addEventListener('change', updateUI);
+
+        // 複製得獎名單 (使用 execCommand 確保相容性)
+        el.btnCopyWinners.addEventListener('click', () => {
+            if (state.winners.length === 0) {
+                showToast('目前沒有得獎名單可以複製', true);
+                return;
+            }
+            const text = state.winners.map(w => `#${w.order} ${w.name}${w.sub ? ` (${w.sub})` : ''}`).join('\n');
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            document.body.removeChild(ta);
+            showToast('已複製得獎名單到剪貼簿！');
+        });
+
+        // 重置得獎紀錄
+        el.btnResetWinners.addEventListener('click', () => {
+            if (state.winners.length === 0) return;
+            state.winners = [];
+            el.displayMain.textContent = '???';
+            el.displaySub.textContent = '紀錄已重置，隨時可以開始';
+            el.displayMain.classList.remove('animate-winner', 'text-amber-600', 'neon-text-gold');
+            el.displayMain.classList.add('text-slate-900');
+            el.stageBadge.textContent = '準備就緒';
+            el.stageBadge.className = 'px-4 py-1 rounded-full bg-slate-100 border border-slate-300 text-slate-800 text-xs sm:text-sm font-bold tracking-widest';
+            el.btnDraw.textContent = '🎰 立即抽獎！';
+            updateUI();
+            showToast('已重置所有得獎紀錄');
+        });
+
+        // ==========================================
+        // 啟動應用程式
+        // ==========================================
+        window.onload = function() {
+            fetchGoogleSheet(DEFAULT_SHEET_ID);
+        };
+    </script>
+</body>
+</html>
