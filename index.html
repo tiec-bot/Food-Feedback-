@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>臺北市教師研習中心伙食菜色問卷填寫幸運抽獎機 | Google Sheets 連動版</title>
+    <title>臺北市教師研習中心</title>
     <!-- 引入 Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- 引入 Tone.js 產生遊戲音效 (免外部音檔) -->
@@ -168,14 +168,15 @@
                     <line x1="18" y1="128" x2="200" y2="128" stroke-width="2" />
                 </svg>
             </div>
-            <!-- 核心一鍵抽獎大按鈕與清除重抽按鈕 -->
-            <div class="w-full flex flex-col sm:flex-row items-center justify-center gap-3">
-                <button id="btn-draw" class="btn-onegame w-full sm:w-80 py-5 rounded-2xl text-2xl sm:text-3xl font-black text-white tracking-widest select-none cursor-pointer">
-                    🎰 抽出本週得獎者！
-                </button>
-                <button id="btn-clear-redraw" class="w-full sm:w-auto px-6 py-4 sm:py-5 rounded-2xl bg-white hover:bg-rose-50 border-3 border-rose-300 text-rose-700 text-lg sm:text-xl font-black shadow-md transition active:scale-95 select-none cursor-pointer">
-                    🔄 清除重抽
-                </button>
+            <!-- 改回顯示機構標題，避免重複 ID 與誤認為按鈕 -->
+            <div>
+                <div class="inline-flex items-center gap-2 px-3 py-0.5 rounded-full bg-sky-100 border border-sky-300 text-sky-900 text-xs font-bold tracking-wider mb-1">
+                    <span class="w-2 h-2 rounded-full bg-sky-600 animate-ping"></span>
+                    臺北市教師研習中心
+                </div>
+                <h1 class="text-2xl sm:text-3xl font-black tracking-tight text-slate-900 neon-text-cyan">
+                    週週幸運大抽獎
+                </h1>
             </div>
         </div>
 
@@ -251,10 +252,15 @@
                 </div>
             </div>
 
-            <!-- 核心一鍵抽獎大按鈕 -->
-            <button id="btn-draw" class="btn-onegame w-full sm:w-80 py-5 rounded-2xl text-2xl sm:text-3xl font-black text-white tracking-widest select-none cursor-pointer">
-                🎰 抽出本週得獎者！
-            </button>
+            <!-- 核心一鍵抽獎大按鈕與清除重抽按鈕 (唯一一組) -->
+            <div class="w-full flex flex-col sm:flex-row items-center justify-center gap-3">
+                <button id="btn-draw" class="btn-onegame w-full sm:w-80 py-5 rounded-2xl text-2xl sm:text-3xl font-black text-white tracking-widest select-none cursor-pointer">
+                    🎰 抽出本週得獎者！
+                </button>
+                <button id="btn-clear-redraw" class="w-full sm:w-auto px-6 py-4 sm:py-5 rounded-2xl bg-white hover:bg-rose-50 border-2 border-rose-300 text-rose-700 text-lg sm:text-xl font-black shadow-md transition active:scale-95 select-none cursor-pointer">
+                    🔄 清除重抽
+                </button>
+            </div>
         </div>
 
         <!-- 得獎紀錄區 -->
@@ -474,7 +480,7 @@
                 if (cols.length > 0) {
                     nameColIndex = cols.findIndex(col => {
                         const label = String(col?.label || '').trim().toLowerCase();
-                        return label.includes('姓名') || label.includes('name');
+                        return label.includes('姓名') || label.includes('名字') || label.includes('name');
                     });
                 }
 
@@ -482,7 +488,7 @@
                 if (nameColIndex === -1 && rows.length > 0 && rows[0].c) {
                     const foundInFirstRow = rows[0].c.findIndex(cell => {
                         const val = cell && cell.v !== null && cell.v !== undefined ? String(cell.f || cell.v).trim().toLowerCase() : '';
-                        return val.includes('姓名') || val === 'name';
+                        return val.includes('姓名') || val.includes('名字') || val === 'name';
                     });
                     if (foundInFirstRow !== -1) {
                         nameColIndex = foundInFirstRow;
@@ -808,6 +814,17 @@
             if (state.winners.length === 0) {
                 showToast('目前沒有得獎名單可以複製', true);
                 return;
+            }
+            const text = state.winners.map(w => `#${w.order} ${w.name}`).join('\n');
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            document.body.removeChild(ta);
+            showToast('已複製得獎名單到剪貼簿！');
+        });
+
         // 重置得獎紀錄（共用邏輯）
         function resetWinnersAndUI() {
             if (state.isDrawing) return;
