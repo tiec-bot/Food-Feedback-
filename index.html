@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>臺北市教師研習中心菜色調查幸運抽獎機 | Google Sheets 連動版</title>
+    <title>臺北市教師研習中心伙食菜色問卷填寫幸運抽獎機 | Google Sheets 連動版</title>
     <!-- 引入 Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- 引入 Tone.js 產生遊戲音效 (免外部音檔) -->
@@ -168,14 +168,14 @@
                     <line x1="18" y1="128" x2="200" y2="128" stroke-width="2" />
                 </svg>
             </div>
-            <div>
-                <div class="inline-flex items-center gap-2 px-3 py-0.5 rounded-full bg-sky-100 border border-sky-300 text-sky-900 text-xs font-bold tracking-wider mb-1">
-                    <span class="w-2 h-2 rounded-full bg-sky-600 animate-ping"></span>
-                    臺北市教師研習中心
-                </div>
-                <h1 class="text-2xl sm:text-3xl font-black tracking-tight text-slate-900 neon-text-cyan">
-                    幸運大抽獎
-                </h1>
+            <!-- 核心一鍵抽獎大按鈕與清除重抽按鈕 -->
+            <div class="w-full flex flex-col sm:flex-row items-center justify-center gap-3">
+                <button id="btn-draw" class="btn-onegame w-full sm:w-80 py-5 rounded-2xl text-2xl sm:text-3xl font-black text-white tracking-widest select-none cursor-pointer">
+                    🎰 抽出本週得獎者！
+                </button>
+                <button id="btn-clear-redraw" class="w-full sm:w-auto px-6 py-4 sm:py-5 rounded-2xl bg-white hover:bg-rose-50 border-3 border-rose-300 text-rose-700 text-lg sm:text-xl font-black shadow-md transition active:scale-95 select-none cursor-pointer">
+                    🔄 清除重抽
+                </button>
             </div>
         </div>
 
@@ -217,7 +217,7 @@
             </div>
         </div>
 
-        <!-- 臺北市教師研習中心菜色調查幸運抽獎機 -->
+        <!-- OneGame 抽獎顯示舞台 -->
         <div class="w-full neon-box rounded-3xl p-4 sm:p-8 flex flex-col items-center gap-6 relative">
             <!-- 狀態提示標籤 -->
             <div id="stage-badge" class="px-4 py-1.5 rounded-full bg-amber-100 border-2 border-amber-300 text-amber-900 text-xs sm:text-sm font-black tracking-widest">
@@ -371,6 +371,7 @@
             winnersEmpty: document.getElementById('winners-empty'),
             btnCopyWinners: document.getElementById('btn-copy-winners'),
             btnResetWinners: document.getElementById('btn-reset-winners'),
+            btnClearRedraw: document.getElementById('btn-clear-redraw'),
             toast: document.getElementById('toast'),
             // Modal
             modal: document.getElementById('settings-modal'),
@@ -525,6 +526,19 @@
                 updateUI();
                 el.stageBadge.textContent = '✨ 同步成功 • 準備抽獎 ✨';
                 showToast(`成功從 Google 試算表載入 ${participants.length} 筆姓名名單！`);
+
+            } catch (err) {
+                console.error('Google Sheets 讀取失敗:', err);
+                showToast('無法直接讀取試算表，已切換至備用示範名單（可至設定查看）', true);
+                if (state.allParticipants.length === 0) {
+                    loadDemoData();
+                } else {
+                    el.statSource.textContent = state.sourceLabel;
+                    el.stageBadge.textContent = '✨ 準備就緒 ✨';
+                }
+            }
+        }
+
         // 載入備用示範名單
         function loadDemoData() {
             const demos = [
@@ -777,12 +791,6 @@
             updateUI();
             showToast(`已套用 ${state.allParticipants.length} 筆手動姓名名單！`);
         });
-            state.sourceLabel = '手動匯入';
-            el.modal.classList.add('hidden');
-            el.modal.classList.remove('flex');
-            updateUI();
-            showToast(`已套用 ${state.allParticipants.length} 筆手動名單！`);
-        });
 
         // 載入示範名單按鈕
         el.btnLoadDemo.addEventListener('click', () => {
@@ -800,23 +808,20 @@
             if (state.winners.length === 0) {
                 showToast('目前沒有得獎名單可以複製', true);
                 return;
+        // 重置得獎紀錄（共用邏輯）
+        function resetWinnersAndUI() {
+            if (state.isDrawing) return;
+            if (state.winners.length === 0) {
+                el.displayMain.textContent = '???';
+                el.displaySub.textContent = '點擊下方按鈕抽出本週幸運兒！';
+                el.btnDraw.disabled = false;
+                el.btnDraw.textContent = '🎰 抽出本週得獎者！';
+                showToast('目前沒有得獎紀錄，可以直接抽獎！');
+                return;
             }
-            const text = state.winners.map(w => `#${w.order} ${w.name}${w.sub ? ` (${w.sub})` : ''}`).join('\n');
-            const ta = document.createElement('textarea');
-            ta.value = text;
-            document.body.appendChild(ta);
-            ta.select();
-            document.execCommand('copy');
-            document.body.removeChild(ta);
-            showToast('已複製得獎名單到剪貼簿！');
-        });
-
-        // 重置得獎紀錄
-        el.btnResetWinners.addEventListener('click', () => {
-            if (state.winners.length === 0) return;
             state.winners = [];
             el.displayMain.textContent = '???';
-            el.displaySub.textContent = '紀錄已重置，點擊下方按鈕抽出本週幸運兒！';
+            el.displaySub.textContent = '紀錄已清除，點擊下方按鈕抽出本週幸運兒！';
             el.displayMain.classList.remove('animate-winner', 'text-pink-600', 'text-amber-600', 'neon-text-gold');
             el.displayMain.classList.add('text-slate-900');
             el.stageBadge.textContent = '✨ 週週抽一位 • 準備就緒 ✨';
@@ -824,8 +829,11 @@
             el.btnDraw.disabled = false;
             el.btnDraw.textContent = '🎰 抽出本週得獎者！';
             updateUI();
-            showToast('已重置紀錄，可以重新抽出本週幸運兒！');
-        });
+            showToast('已清除紀錄，可以重新抽出本週幸運兒！');
+        }
+
+        el.btnResetWinners.addEventListener('click', resetWinnersAndUI);
+        el.btnClearRedraw.addEventListener('click', resetWinnersAndUI);
 
         // ==========================================
         // 啟動應用程式
