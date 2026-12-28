@@ -14,25 +14,54 @@
     <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700;900&family=Orbitron:wght@700;900&display=swap" rel="stylesheet">
     
     <style>
-        /* 自訂遊戲風格樣式 (淺色系、黑字高對比) */
+        /* 自訂遊戲風格樣式 (淺色活潑系、黑字高對比) */
         body {
             font-family: 'Noto Sans TC', sans-serif;
-            background: linear-gradient(135deg, #f8fafc 0%, #e0f2fe 50%, #f1f5f9 100%);
+            background: linear-gradient(135deg, #fffbeb 0%, #fce7f3 35%, #e0f2fe 70%, #dcfce7 100%);
+            background-size: 300% 300%;
+            animation: gradientBG 15s ease infinite;
             color: #0f172a;
             min-height: 100vh;
             overflow-x: hidden;
+            position: relative;
+        }
+
+        /* 活潑的圓點背景裝飾 */
+        body::before {
+            content: "";
+            position: fixed;
+            inset: 0;
+            background-image: radial-gradient(rgba(14, 165, 233, 0.14) 2px, transparent 2px);
+            background-size: 28px 28px;
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* 浮動裝飾動畫 */
+        @keyframes float {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-10px) rotate(6deg); }
+        }
+        .animate-float {
+            animation: float 4s ease-in-out infinite;
         }
 
         .font-display {
             font-family: 'Orbitron', 'Noto Sans TC', sans-serif;
         }
 
-        /* 淺色卡片質感 */
+        /* 活潑白色卡片質感 */
         .neon-box {
-            background: rgba(255, 255, 255, 0.92);
+            background: rgba(255, 255, 255, 0.94);
             backdrop-filter: blur(12px);
-            border: 2px solid #cbd5e1;
-            box-shadow: 0 10px 25px rgba(15, 23, 42, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.8);
+            border: 3px solid #cbd5e1;
+            box-shadow: 0 12px 28px rgba(15, 23, 42, 0.08), inset 0 2px 0 rgba(255, 255, 255, 0.9);
         }
 
         .neon-text-cyan {
@@ -40,37 +69,37 @@
         }
 
         .neon-text-gold {
-            text-shadow: 0 2px 8px rgba(217, 119, 6, 0.25);
+            text-shadow: 0 3px 10px rgba(234, 88, 12, 0.25);
         }
 
-        /* OneGame 核心按鈕特效 */
+        /* OneGame 核心按鈕特效 (活潑亮橘粉漸層) */
         .btn-onegame {
-            background: linear-gradient(135deg, #f59e0b 0%, #ea580c 100%);
-            box-shadow: 0 8px 0 #9a3412, 0 15px 30px rgba(234, 88, 12, 0.3);
-            transition: all 0.1s ease;
+            background: linear-gradient(135deg, #f97316 0%, #ec4899 100%);
+            box-shadow: 0 8px 0 #be185d, 0 15px 30px rgba(236, 72, 153, 0.35);
+            transition: all 0.12s ease;
         }
 
         .btn-onegame:hover:not(:disabled) {
-            filter: brightness(1.08);
-            transform: translateY(-2px);
-            box-shadow: 0 10px 0 #9a3412, 0 20px 35px rgba(234, 88, 12, 0.4);
+            filter: brightness(1.06);
+            transform: translateY(-3px) scale(1.02);
+            box-shadow: 0 11px 0 #be185d, 0 20px 35px rgba(236, 72, 153, 0.45);
         }
 
         .btn-onegame:active:not(:disabled) {
-            transform: translateY(6px);
-            box-shadow: 0 2px 0 #9a3412, 0 5px 15px rgba(234, 88, 12, 0.3);
+            transform: translateY(6px) scale(0.99);
+            box-shadow: 0 2px 0 #be185d, 0 5px 15px rgba(236, 72, 153, 0.3);
         }
 
         .btn-onegame:disabled {
-            background: #94a3b8;
-            box-shadow: 0 6px 0 #64748b;
+            background: linear-gradient(135deg, #94a3b8 0%, #64748b 100%);
+            box-shadow: 0 6px 0 #475569;
             cursor: not-allowed;
-            opacity: 0.8;
+            opacity: 0.9;
         }
 
-        /* 拉霸機視窗 (淺色系) */
+        /* 拉霸機視窗 (明亮淺色系) */
         .slot-window {
-            background: linear-gradient(180deg, #e2e8f0 0%, #f8fafc 18%, #ffffff 50%, #f8fafc 82%, #e2e8f0 100%);
+            background: linear-gradient(180deg, #fef3c7 0%, #ffffff 20%, #ffffff 80%, #fce7f3 100%);
             position: relative;
             overflow: hidden;
         }
@@ -81,8 +110,8 @@
             inset: 0;
             background: repeating-linear-gradient(
                 0deg,
-                rgba(15, 23, 42, 0.02) 0px,
-                rgba(15, 23, 42, 0.02) 1px,
+                rgba(15, 23, 42, 0.015) 0px,
+                rgba(15, 23, 42, 0.015) 1px,
                 transparent 1px,
                 transparent 3px
             );
@@ -92,7 +121,7 @@
         /* 閃爍動畫 */
         @keyframes pulse-winner {
             0%, 100% { transform: scale(1); }
-            50% { transform: scale(1.06); }
+            50% { transform: scale(1.08); }
         }
         .animate-winner {
             animation: pulse-winner 0.8s ease-in-out infinite;
@@ -191,14 +220,17 @@
         <!-- OneGame 抽獎顯示舞台 -->
         <div class="w-full neon-box rounded-3xl p-4 sm:p-8 flex flex-col items-center gap-6 relative">
             <!-- 狀態提示標籤 -->
-            <div id="stage-badge" class="px-4 py-1 rounded-full bg-slate-100 border border-slate-300 text-slate-800 text-xs sm:text-sm font-bold tracking-widest">
-                準備就緒
+            <div id="stage-badge" class="px-4 py-1.5 rounded-full bg-amber-100 border-2 border-amber-300 text-amber-900 text-xs sm:text-sm font-black tracking-widest">
+                ✨ 週週抽一位 • 準備就緒 ✨
             </div>
 
             <!-- 滾動顯示框 -->
-            <div class="w-full h-44 sm:h-56 slot-window rounded-2xl border-2 border-sky-400 flex flex-col items-center justify-center px-4 text-center shadow-inner">
+            <div class="w-full h-44 sm:h-56 slot-window rounded-3xl border-4 border-pink-400 flex flex-col items-center justify-center px-4 text-center shadow-inner relative">
+                <!-- 活潑角落裝飾 -->
+                <span class="absolute top-3 left-4 text-2xl animate-float select-none opacity-80">🎈</span>
+                <span class="absolute bottom-3 right-4 text-2xl animate-float select-none opacity-80" style="animation-delay: 1s;">🎉</span>
                 <div id="display-sub" class="text-sm sm:text-lg text-slate-700 font-bold mb-2 h-6">
-                    點擊下方按鈕開始抽獎
+                    點擊下方按鈕抽出本週幸運兒！
                 </div>
                 <div id="display-main" class="text-4xl sm:text-6xl font-black text-slate-900 tracking-wider break-all transition-transform duration-100">
                     ???
@@ -207,10 +239,13 @@
 
             <!-- 選項控制 -->
             <div class="flex flex-wrap items-center justify-center gap-4 text-sm text-slate-800">
-                <label class="flex items-center gap-2 cursor-pointer select-none bg-slate-100 px-3 py-1.5 rounded-lg border border-slate-300 font-bold">
-                    <input type="checkbox" id="opt-no-repeat" checked class="w-4 h-4 accent-sky-600 rounded">
+                <label class="flex items-center gap-2 cursor-pointer select-none bg-pink-50 px-3 py-1.5 rounded-xl border-2 border-pink-200 font-bold">
+                    <input type="checkbox" id="opt-no-repeat" checked class="w-4 h-4 accent-pink-600 rounded">
                     <span>排除已得獎者（不重複抽）</span>
                 </label>
+                <div class="px-3 py-1.5 rounded-xl bg-amber-50 border-2 border-amber-200 text-amber-900 font-bold text-xs">
+                    🌟 本週限定：抽出 1 位幸運得獎者
+                </div>
                 <div id="winner-counter" class="text-slate-600 text-xs font-mono">
                     Sheet ID: 1Qj4DHgIV...0dQ
                 </div>
@@ -218,7 +253,7 @@
 
             <!-- 核心一鍵抽獎大按鈕 -->
             <button id="btn-draw" class="btn-onegame w-full sm:w-80 py-5 rounded-2xl text-2xl sm:text-3xl font-black text-white tracking-widest select-none cursor-pointer">
-                🎰 立即抽獎！
+                🎰 抽出本週得獎者！
             </button>
         </div>
 
@@ -430,24 +465,49 @@
                 }
 
                 const rows = data.table?.rows || [];
+                const cols = data.table?.cols || [];
                 const participants = [];
 
-                rows.forEach((row, index) => {
-                    if (!row.c) return;
-                    // 抓取第一欄作為主要名稱，第二欄（若有）作為副標題/部門/編號
-                    const c0 = row.c[0];
-                    const c1 = row.c[1];
-                    const mainVal = c0 && c0.v !== null && c0.v !== undefined ? String(c0.f || c0.v).trim() : '';
-                    const subVal = c1 && c1.v !== null && c1.v !== undefined ? String(c1.f || c1.v).trim() : '';
+                // 智慧尋找「姓名」欄位索引（先查表頭 label，再查第一列內容，預設第 0 欄）
+                let nameColIndex = -1;
+                if (cols.length > 0) {
+                    nameColIndex = cols.findIndex(col => {
+                        const label = String(col?.label || '').trim().toLowerCase();
+                        return label.includes('姓名') || label.includes('name');
+                    });
+                }
 
-                    if (mainVal !== '') {
+                let startRowIndex = 0;
+                if (nameColIndex === -1 && rows.length > 0 && rows[0].c) {
+                    const foundInFirstRow = rows[0].c.findIndex(cell => {
+                        const val = cell && cell.v !== null && cell.v !== undefined ? String(cell.f || cell.v).trim().toLowerCase() : '';
+                        return val.includes('姓名') || val === 'name';
+                    });
+                    if (foundInFirstRow !== -1) {
+                        nameColIndex = foundInFirstRow;
+                        startRowIndex = 1; // 第一列是標題，資料從第二列開始
+                    }
+                }
+
+                if (nameColIndex === -1) {
+                    nameColIndex = 0; // 若無明確「姓名」標題，則預設使用第一欄
+                }
+
+                for (let index = startRowIndex; index < rows.length; index++) {
+                    const row = rows[index];
+                    if (!row.c) continue;
+                    const nameCell = row.c[nameColIndex];
+                    const mainVal = nameCell && nameCell.v !== null && nameCell.v !== undefined ? String(nameCell.f || nameCell.v).trim() : '';
+
+                    // 若該儲存格文字本身為標題「姓名」，則跳過
+                    if (mainVal !== '' && mainVal !== '姓名') {
                         participants.push({
                             id: `row_${index}_${mainVal}`,
                             name: mainVal,
-                            sub: subVal
+                            sub: '' // 僅顯示姓名
                         });
                     }
-                });
+                }
 
                 if (participants.length === 0) {
                     throw new Error('試算表內找不到有效名單資料');
@@ -459,40 +519,28 @@
                 state.sourceLabel = 'Google 試算表';
                 el.winnerCounter.textContent = `Sheet ID: ${sheetId.slice(0, 8)}...${sheetId.slice(-4)}`;
                 
-                // 同步更新手動編輯區供查看
-                el.textareaManual.value = participants.map(p => p.sub ? `${p.name},${p.sub}` : p.name).join('\n');
+                // 同步更新手動編輯區供查看（僅姓名）
+                el.textareaManual.value = participants.map(p => p.name).join('\n');
 
                 updateUI();
-                el.stageBadge.textContent = '同步成功 • 準備抽獎';
-                showToast(`成功從 Google 試算表載入 ${participants.length} 筆名單！`);
-
-            } catch (err) {
-                console.error('Google Sheets 讀取失敗:', err);
-                showToast('無法直接讀取試算表，已切換至備用示範名單（可至設定查看）', true);
-                if (state.allParticipants.length === 0) {
-                    loadDemoData();
-                } else {
-                    el.statSource.textContent = state.sourceLabel;
-                    el.stageBadge.textContent = '準備就緒';
-                }
-            }
-        }
-
+                el.stageBadge.textContent = '✨ 同步成功 • 準備抽獎 ✨';
+                showToast(`成功從 Google 試算表載入 ${participants.length} 筆姓名名單！`);
         // 載入備用示範名單
         function loadDemoData() {
             const demos = [
-                '王小明,研發部', '陳小美,行銷部', '林大華,設計部', '張志偉,業務部',
-                '李佳穎,人資部', '黃建國,財務部', '吳淑芬,客服部', '蔡俊傑,產品部',
-                '許雅婷,營運部', '鄭家豪,研發部', '謝佩珊,行銷部', '洪冠宇,設計部'
+                '王小明', '陳小美', '林大華', '張志偉',
+                '李佳穎', '黃建國', '吳淑芬', '蔡俊傑',
+                '許雅婷', '鄭家豪', '謝佩珊', '洪冠宇'
             ];
-            state.allParticipants = demos.map((line, i) => {
-                const [name, sub] = line.split(',');
-                return { id: `demo_${i}`, name, sub: sub || '' };
-            });
+            state.allParticipants = demos.map((name, i) => ({
+                id: `demo_${i}`,
+                name,
+                sub: ''
+            }));
             state.sourceLabel = '示範名單';
             el.textareaManual.value = demos.join('\n');
             updateUI();
-            el.stageBadge.textContent = '準備就緒 (示範模式)';
+            el.stageBadge.textContent = '✨ 準備就緒 (示範模式) ✨';
         }
 
         // 取得目前可抽獎的名單池
@@ -531,8 +579,7 @@
                             #${w.order}
                         </div>
                         <div class="min-w-0 flex-1">
-                            <div class="font-bold text-slate-900 truncate">${escapeHtml(w.name)}</div>
-                            ${w.sub ? `<div class="text-xs text-sky-800 truncate">${escapeHtml(w.sub)}</div>` : ''}
+                            <div class="font-bold text-slate-900 truncate text-lg">${escapeHtml(w.name)}</div>
                         </div>
                     `;
                     el.winnersList.appendChild(card);
@@ -551,6 +598,13 @@
         // ==========================================
         function triggerDraw() {
             if (state.isDrawing) return;
+
+            // 週週只抽出一位幸運得獎者限制
+            if (state.winners.length >= 1) {
+                showToast('本週已抽出 1 位幸運得獎者囉！如需重新抽獎請點擊「重置紀錄」。', true);
+                return;
+            }
+
             ensureAudio();
 
             const pool = getAvailablePool();
@@ -565,7 +619,7 @@
             el.displayMain.classList.remove('animate-winner', 'text-amber-600', 'neon-text-gold');
             el.displayMain.classList.add('text-slate-900');
             el.stageBadge.textContent = '🔥 命運輪盤高速運轉中 🔥';
-            el.stageBadge.className = 'px-4 py-1 rounded-full bg-amber-100 border border-amber-400 text-amber-900 text-xs sm:text-sm font-bold tracking-widest animate-pulse';
+            el.stageBadge.className = 'px-4 py-1.5 rounded-full bg-amber-100 border-2 border-amber-400 text-amber-900 text-xs sm:text-sm font-black tracking-widest animate-pulse';
 
             // 預先決定最終得獎者
             const winnerIndex = Math.floor(Math.random() * pool.length);
@@ -580,7 +634,7 @@
                 if (step < totalSteps) {
                     const randItem = pool[Math.floor(Math.random() * pool.length)];
                     el.displayMain.textContent = randItem.name;
-                    el.displaySub.textContent = randItem.sub || '抽獎進行中...';
+                    el.displaySub.textContent = '抽獎進行中...';
                     
                     // 播放滴答音效
                     const notes = ['C5', 'D5', 'E5', 'G5'];
@@ -601,19 +655,19 @@
 
         function finalizeWinner(winner) {
             el.displayMain.textContent = winner.name;
-            el.displaySub.textContent = winner.sub ? `🎉 恭喜獲得大獎 (${winner.sub}) 🎉` : '🎉 恭喜成為幸運得獎者！ 🎉';
+            el.displaySub.textContent = '🎉 恭喜成為本週唯一幸運得獎者！ 🎉';
             el.displayMain.classList.remove('text-slate-900');
-            el.displayMain.classList.add('text-amber-600', 'neon-text-gold', 'animate-winner');
+            el.displayMain.classList.add('text-pink-600', 'neon-text-gold', 'animate-winner');
 
-            el.stageBadge.textContent = '🏆 恭喜得獎！ 🏆';
-            el.stageBadge.className = 'px-4 py-1 rounded-full bg-emerald-100 border border-emerald-400 text-emerald-900 text-xs sm:text-sm font-bold tracking-widest';
+            el.stageBadge.textContent = '🏆 本週幸運兒揭曉！ 🏆';
+            el.stageBadge.className = 'px-4 py-1.5 rounded-full bg-emerald-100 border-2 border-emerald-400 text-emerald-900 text-xs sm:text-sm font-black tracking-widest';
 
             // 紀錄得獎者
             state.winners.push({
                 id: winner.id,
                 order: state.winners.length + 1,
                 name: winner.name,
-                sub: winner.sub,
+                sub: '',
                 time: new Date().toLocaleTimeString('zh-TW', { hour12: false })
             });
 
@@ -621,8 +675,8 @@
             launchConfetti();
 
             state.isDrawing = false;
-            el.btnDraw.disabled = false;
-            el.btnDraw.textContent = '🎰 再抽下一位！';
+            el.btnDraw.disabled = true;
+            el.btnDraw.textContent = '🎉 本週已抽出幸運兒！';
             updateUI();
         }
 
@@ -714,9 +768,15 @@
                 return {
                     id: `manual_${i}_${parts[0]}`,
                     name: parts[0].trim(),
-                    sub: parts[1] ? parts[1].trim() : ''
+                    sub: ''
                 };
             });
+            state.sourceLabel = '手動匯入';
+            el.modal.classList.add('hidden');
+            el.modal.classList.remove('flex');
+            updateUI();
+            showToast(`已套用 ${state.allParticipants.length} 筆手動姓名名單！`);
+        });
             state.sourceLabel = '手動匯入';
             el.modal.classList.add('hidden');
             el.modal.classList.remove('flex');
@@ -756,14 +816,15 @@
             if (state.winners.length === 0) return;
             state.winners = [];
             el.displayMain.textContent = '???';
-            el.displaySub.textContent = '紀錄已重置，隨時可以開始';
-            el.displayMain.classList.remove('animate-winner', 'text-amber-600', 'neon-text-gold');
+            el.displaySub.textContent = '紀錄已重置，點擊下方按鈕抽出本週幸運兒！';
+            el.displayMain.classList.remove('animate-winner', 'text-pink-600', 'text-amber-600', 'neon-text-gold');
             el.displayMain.classList.add('text-slate-900');
-            el.stageBadge.textContent = '準備就緒';
-            el.stageBadge.className = 'px-4 py-1 rounded-full bg-slate-100 border border-slate-300 text-slate-800 text-xs sm:text-sm font-bold tracking-widest';
-            el.btnDraw.textContent = '🎰 立即抽獎！';
+            el.stageBadge.textContent = '✨ 週週抽一位 • 準備就緒 ✨';
+            el.stageBadge.className = 'px-4 py-1.5 rounded-full bg-amber-100 border-2 border-amber-300 text-amber-900 text-xs sm:text-sm font-black tracking-widest';
+            el.btnDraw.disabled = false;
+            el.btnDraw.textContent = '🎰 抽出本週得獎者！';
             updateUI();
-            showToast('已重置所有得獎紀錄');
+            showToast('已重置紀錄，可以重新抽出本週幸運兒！');
         });
 
         // ==========================================
