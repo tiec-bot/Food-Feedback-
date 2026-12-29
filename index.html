@@ -128,10 +128,10 @@
         }
     </style>
 </head>
-<body class="flex flex-col items-center justify-between p-4 sm:p-6">
+<body class="flex flex-col items-center justify-between px-4 sm:px-8 lg:px-10 py-4 sm:py-6">
 
     <!-- 頂部標題與狀態列 -->
-    <header class="w-full max-w-4xl flex flex-col sm:flex-row items-center justify-between gap-4 mb-6">
+    <header class="w-full max-w-none flex flex-col sm:flex-row items-center justify-between gap-4 mb-6">
         <div class="flex flex-col sm:flex-row items-center gap-3 text-center sm:text-left">
             <!-- 依據圖片9.png繪製的臺北市教師研習中心向量 Logo -->
             <div class="w-24 h-16 sm:w-28 sm:h-20 bg-white rounded-xl border border-slate-300 shadow-sm p-1 flex items-center justify-center shrink-0">
@@ -174,8 +174,8 @@
                     <span class="w-2 h-2 rounded-full bg-sky-600 animate-ping"></span>
                     臺北市教師研習中心
                 </div>
-                <h1 class="text-2xl sm:text-3xl font-black tracking-tight text-slate-900 neon-text-cyan">
-                    週週幸運大抽獎
+                <h1 class="text-xl sm:text-2xl font-black tracking-tight text-slate-900 neon-text-cyan">
+                    伙食問卷主任加碼每月加菜金抽獎系統
                 </h1>
             </div>
         </div>
@@ -189,6 +189,9 @@
             <button id="btn-reload" class="px-3 py-2 rounded-xl bg-sky-50 hover:bg-sky-100 border border-sky-300 text-sky-900 text-sm font-bold flex items-center gap-1.5 shadow-sm transition">
                 🔄 重新抓取試算表
             </button>
+            <button id="btn-archive" class="px-3 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-300 text-amber-900 text-sm font-bold flex items-center gap-1.5 shadow-sm transition">
+                📦 一鍵封存本月
+            </button>
             <button id="btn-settings" class="px-3 py-2 rounded-xl bg-white hover:bg-slate-100 border border-slate-300 text-slate-900 text-sm font-bold flex items-center gap-1.5 shadow-sm transition">
                 ⚙️ 名單與設定
             </button>
@@ -196,7 +199,7 @@
     </header>
 
     <!-- 主遊戲區 -->
-    <main class="w-full max-w-4xl flex-1 flex flex-col items-center justify-center gap-6">
+    <main class="w-full max-w-none flex-1 flex flex-col items-center justify-center gap-6">
         
         <!-- 試算表連線狀態與統計卡片 -->
         <div class="w-full grid grid-cols-2 sm:grid-cols-4 gap-3">
@@ -222,7 +225,7 @@
         <div class="w-full neon-box rounded-3xl p-4 sm:p-8 flex flex-col items-center gap-6 relative">
             <!-- 狀態提示標籤 -->
             <div id="stage-badge" class="px-4 py-1.5 rounded-full bg-amber-100 border-2 border-amber-300 text-amber-900 text-xs sm:text-sm font-black tracking-widest">
-                ✨ 週週抽一位 • 準備就緒 ✨
+                ✨ 每月抽兩位 • 準備就緒 ✨
             </div>
 
             <!-- 滾動顯示框 -->
@@ -231,7 +234,7 @@
                 <span class="absolute top-3 left-4 text-2xl animate-float select-none opacity-80">🎈</span>
                 <span class="absolute bottom-3 right-4 text-2xl animate-float select-none opacity-80" style="animation-delay: 1s;">🎉</span>
                 <div id="display-sub" class="text-sm sm:text-lg text-slate-700 font-bold mb-2 h-6">
-                    點擊下方按鈕抽出本週幸運兒！
+                    點擊下方按鈕抽出本月幸運兒！
                 </div>
                 <div id="display-main" class="text-4xl sm:text-6xl font-black text-slate-900 tracking-wider break-all transition-transform duration-100">
                     ???
@@ -242,10 +245,10 @@
             <div class="flex flex-wrap items-center justify-center gap-4 text-sm text-slate-800">
                 <label class="flex items-center gap-2 cursor-pointer select-none bg-pink-50 px-3 py-1.5 rounded-xl border-2 border-pink-200 font-bold">
                     <input type="checkbox" id="opt-no-repeat" checked class="w-4 h-4 accent-pink-600 rounded">
-                    <span>排除已得獎者（不重複抽）</span>
+                    <span>重複姓名只抽一次（不重複中）</span>
                 </label>
                 <div class="px-3 py-1.5 rounded-xl bg-amber-50 border-2 border-amber-200 text-amber-900 font-bold text-xs">
-                    🌟 本週限定：抽出 1 位幸運得獎者
+                    🌟 本月限定：抽出 2 位幸運得獎者
                 </div>
                 <div id="winner-counter" class="text-slate-600 text-xs font-mono">
                     Sheet ID: 1Qj4DHgIV...0dQ
@@ -255,7 +258,7 @@
             <!-- 核心一鍵抽獎大按鈕與清除重抽按鈕 (唯一一組) -->
             <div class="w-full flex flex-col sm:flex-row items-center justify-center gap-3">
                 <button id="btn-draw" class="btn-onegame w-full sm:w-80 py-5 rounded-2xl text-2xl sm:text-3xl font-black text-white tracking-widest select-none cursor-pointer">
-                    🎰 抽出本週得獎者！
+                    🎰 抽出本月得獎者！
                 </button>
                 <button id="btn-clear-redraw" class="w-full sm:w-auto px-6 py-4 sm:py-5 rounded-2xl bg-white hover:bg-rose-50 border-2 border-rose-300 text-rose-700 text-lg sm:text-xl font-black shadow-md transition active:scale-95 select-none cursor-pointer">
                     🔄 清除重抽
@@ -282,6 +285,23 @@
             <div id="winners-list" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3 max-h-60 overflow-y-auto pr-1">
                 <div id="winners-empty" class="col-span-full text-center text-slate-500 py-6 text-sm font-medium">
                     尚未抽出任何得獎者，快按下抽獎按鈕吧！
+                </div>
+            </div>
+        </section>
+
+        <!-- 抽獎籤筒明細（公開透明區） -->
+        <section class="w-full neon-box rounded-2xl p-4 sm:p-6">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+                <h2 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+                    🎟️ 抽獎籤筒明細（填寫次數 = 籤數）
+                </h2>
+                <div id="total-tickets-badge" class="px-3 py-1 rounded-full bg-sky-100 border border-sky-300 text-sky-900 text-xs font-bold self-start sm:self-auto">
+                    總籤數：0 支
+                </div>
+            </div>
+            <div id="tickets-list" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 xl:grid-cols-8 gap-2.5 max-h-64 overflow-y-auto pr-1">
+                <div class="col-span-full text-center text-slate-500 py-4 text-sm font-medium">
+                    載入名單後將顯示每位參與者的籤數與中獎機率...
                 </div>
             </div>
         </section>
@@ -317,28 +337,28 @@
             </div>
 
             <div>
-                <label class="block text-xs font-bold text-slate-700 mb-1">工作表名稱（選填，留空則抓第一個分頁）</label>
-                <input type="text" id="input-sheet-name" placeholder="例如：工作表1 或 名單" 
+                <label class="block text-xs font-bold text-slate-700 mb-1">工作表名稱（選填，例如：11512月，留空則抓第一個分頁）</label>
+                <input type="text" id="input-sheet-name" placeholder="例如：11512月 或 工作表1" 
                     class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-sm text-slate-900 focus:outline-none focus:border-sky-500">
-            </div>
-
-            <div class="border-t border-slate-200 pt-3">
-                <label class="block text-xs font-bold text-slate-700 mb-1">備用方案：手動貼上/編輯名單（每行一位）</label>
-                <textarea id="textarea-manual" rows="6" placeholder="王小明&#10;陳小美&#10;林大華"
-                    class="w-full bg-white border border-slate-300 rounded-xl p-3 text-sm text-slate-900 focus:outline-none focus:border-sky-500 font-mono"></textarea>
-                <div class="flex justify-end gap-2 mt-2">
-                    <button id="btn-load-demo" class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 border border-slate-300 rounded-lg text-xs font-bold text-slate-800">
-                        載入示範名單
-                    </button>
-                    <button id="btn-apply-manual" class="px-4 py-1.5 bg-emerald-600 hover:bg-emerald-700 rounded-lg text-xs font-bold text-white">
-                        套用手動名單
-                    </button>
-                </div>
+    <!-- 封存確認 Modal (取代 confirm) -->
+    <div id="archive-modal" class="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm hidden items-center justify-center p-4">
+        <div class="w-full max-w-md neon-box rounded-3xl p-6 flex flex-col gap-4 text-slate-900">
+            <h3 class="text-xl font-black text-amber-800 flex items-center gap-2">📦 確認封存本月資料？</h3>
+            <p class="text-sm text-slate-700 leading-relaxed">
+                確定要將目前的表單回應資料，另存為「<strong>民國年+月份</strong>」（例如 11512月）的新工作表，並<strong>清空原始表單回應</strong>供下個月重新累積嗎？
+            </p>
+            <div class="flex justify-end gap-2 mt-2">
+                <button id="btn-cancel-archive" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-300 text-sm font-bold text-slate-800">
+                    取消
+                </button>
+                <button id="btn-confirm-archive" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-sm font-bold text-white shadow-sm">
+                    確定封存
+                </button>
             </div>
         </div>
     </div>
 
-    <footer class="w-full max-w-4xl text-center text-xs text-slate-600 mt-6 py-2 font-medium">
+    <footer class="w-full max-w-none text-center text-xs text-slate-600 mt-6 py-2 font-medium">
         臺北市教師研習中心 • OneGame 幸運抽獎機
     </footer>
 
@@ -347,6 +367,7 @@
         // 狀態管理與設定
         // ==========================================
         const DEFAULT_SHEET_ID = '1Qj4DHgIVdntXBw2SUO3jnHsPRtjl0s1EX-5p7HIX0dQ';
+        const ARCHIVE_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbzZ1k931l6pUBhxAPYHcmVlMAykeG2OD8lY3MTmtQytG4I8gqy1DbQqkl_5rUCCteFYTg/exec';
         
         const state = {
             sheetId: DEFAULT_SHEET_ID,
@@ -371,10 +392,16 @@
             btnSound: document.getElementById('btn-sound'),
             soundIcon: document.getElementById('sound-icon'),
             btnReload: document.getElementById('btn-reload'),
+            btnArchive: document.getElementById('btn-archive'),
+            archiveModal: document.getElementById('archive-modal'),
+            btnCancelArchive: document.getElementById('btn-cancel-archive'),
+            btnConfirmArchive: document.getElementById('btn-confirm-archive'),
             btnSettings: document.getElementById('btn-settings'),
             optNoRepeat: document.getElementById('opt-no-repeat'),
             winnersList: document.getElementById('winners-list'),
             winnersEmpty: document.getElementById('winners-empty'),
+            ticketsList: document.getElementById('tickets-list'),
+            totalTicketsBadge: document.getElementById('total-tickets-badge'),
             btnCopyWinners: document.getElementById('btn-copy-winners'),
             btnResetWinners: document.getElementById('btn-reset-winners'),
             btnClearRedraw: document.getElementById('btn-clear-redraw'),
@@ -473,7 +500,7 @@
 
                 const rows = data.table?.rows || [];
                 const cols = data.table?.cols || [];
-                const participants = [];
+                const nameCountMap = new Map(); // 用來統計每個姓名出現的次數
 
                 // 智慧尋找「姓名」欄位索引（先查表頭 label，再查第一列內容，預設第 0 欄）
                 let nameColIndex = -1;
@@ -499,7 +526,8 @@
                 if (nameColIndex === -1) {
                     nameColIndex = 0; // 若無明確「姓名」標題，則預設使用第一欄
                 }
-
+                // 統計每個姓名的出現次數，並直接展開成「姓名 (第幾次)」的獨立籤條
+                const participants = [];
                 for (let index = startRowIndex; index < rows.length; index++) {
                     const row = rows[index];
                     if (!row.c) continue;
@@ -508,10 +536,17 @@
 
                     // 若該儲存格文字本身為標題「姓名」，則跳過
                     if (mainVal !== '' && mainVal !== '姓名') {
+                        // 去除舊有括號避免重複計算
+                        const cleanName = mainVal.replace(/\s*\((?:第)?\d+.*?\)\s*$/, '').trim();
+                        const nth = (nameCountMap.get(cleanName) || 0) + 1;
+                        nameCountMap.set(cleanName, nth);
                         participants.push({
-                            id: `row_${index}_${mainVal}`,
-                            name: mainVal,
-                            sub: '' // 僅顯示姓名
+                            id: `ticket_${index}_${cleanName}_${nth}`,
+                            name: `${cleanName} (第${nth}次)`,
+                            rawName: cleanName,
+                            count: 1,
+                            nth: nth,
+                            sub: ''
                         });
                     }
                 }
@@ -523,16 +558,15 @@
                 state.sheetId = sheetId;
                 state.sheetName = sheetName;
                 state.allParticipants = participants;
-                state.sourceLabel = 'Google 試算表';
+                state.sourceLabel = sheetName ? `分頁: ${sheetName}` : 'Google 試算表';
                 el.winnerCounter.textContent = `Sheet ID: ${sheetId.slice(0, 8)}...${sheetId.slice(-4)}`;
                 
-                // 同步更新手動編輯區供查看（僅姓名）
+                // 同步更新手動編輯區供查看
                 el.textareaManual.value = participants.map(p => p.name).join('\n');
 
                 updateUI();
-                el.stageBadge.textContent = '✨ 同步成功 • 準備抽獎 ✨';
-                showToast(`成功從 Google 試算表載入 ${participants.length} 筆姓名名單！`);
-
+                el.stageBadge.textContent = '✨ 同步成功 • 每月抽兩位 ✨';
+                showToast(`成功載入 ${participants.length} 張抽獎籤（共 ${nameCountMap.size} 位不重複姓名）！`);
             } catch (err) {
                 console.error('Google Sheets 讀取失敗:', err);
                 showToast('無法直接讀取試算表，已切換至備用示範名單（可至設定查看）', true);
@@ -548,28 +582,36 @@
         // 載入備用示範名單
         function loadDemoData() {
             const demos = [
-                '王小明', '陳小美', '林大華', '張志偉',
-                '李佳穎', '黃建國', '吳淑芬', '蔡俊傑',
-                '許雅婷', '鄭家豪', '謝佩珊', '洪冠宇'
+                { name: '陳妤蓁', count: 3 }, { name: '陳小美', count: 2 }, { name: '林大華', count: 4 }, { name: '張志偉', count: 1 },
+                { name: '李佳穎', count: 2 }, { name: '黃建國', count: 3 }, { name: '吳淑芬', count: 1 }, { name: '蔡俊傑', count: 2 }
             ];
-            state.allParticipants = demos.map((name, i) => ({
-                id: `demo_${i}`,
-                name,
-                sub: ''
-            }));
+            const participants = [];
+            demos.forEach((d, di) => {
+                for (let n = 1; n <= d.count; n++) {
+                    participants.push({
+                        id: `demo_${di}_${n}`,
+                        name: `${d.name} (第${n}次)`,
+                        rawName: d.name,
+                        count: 1,
+                        nth: n,
+                        sub: ''
+                    });
+                }
+            });
+            state.allParticipants = participants;
             state.sourceLabel = '示範名單';
-            el.textareaManual.value = demos.join('\n');
+            el.textareaManual.value = state.allParticipants.map(p => p.name).join('\n');
             updateUI();
             el.stageBadge.textContent = '✨ 準備就緒 (示範模式) ✨';
         }
 
-        // 取得目前可抽獎的名單池
+        // 取得目前可抽獎的名單池（勾選不重複時，排除「同一個姓名」的所有籤）
         function getAvailablePool() {
             if (!el.optNoRepeat.checked) {
                 return state.allParticipants;
             }
-            const wonIds = new Set(state.winners.map(w => w.id));
-            return state.allParticipants.filter(p => !wonIds.has(p.id));
+            const wonRawNames = new Set(state.winners.map(w => w.rawName || w.name));
+            return state.allParticipants.filter(p => !wonRawNames.has(p.rawName || p.name));
         }
 
         // 更新統計與介面
@@ -605,6 +647,33 @@
                     el.winnersList.appendChild(card);
                 });
             }
+
+            // 繪製抽獎籤筒明細（公開透明區：填寫幾次就直接出現幾張籤）
+            const totalTickets = pool.length;
+            const wonRawNames = new Set(state.winners.map(w => w.rawName || w.name));
+            el.totalTicketsBadge.textContent = `剩餘總籤數：${totalTickets} 支`;
+
+            if (state.allParticipants.length === 0) {
+                el.ticketsList.innerHTML = `<div class="col-span-full text-center text-slate-500 py-4 text-sm font-medium">載入名單後將顯示所有抽獎籤...</div>`;
+            } else {
+                el.ticketsList.innerHTML = '';
+                state.allParticipants.forEach(p => {
+                    const isWon = wonRawNames.has(p.rawName || p.name) && el.optNoRepeat.checked;
+                    const card = document.createElement('div');
+                    card.className = `p-2.5 rounded-xl border text-center transition ${
+                        isWon
+                            ? 'bg-slate-100 border-slate-200 opacity-50 line-through'
+                            : 'bg-white border-sky-200 shadow-sm'
+                    }`;
+                    card.innerHTML = `
+                        <div class="font-bold text-slate-900 truncate text-sm">${escapeHtml(p.name)}</div>
+                        <div class="text-xs font-bold mt-1 ${isWon ? 'text-slate-500' : 'text-pink-600'}">
+                            ${isWon ? '已得獎移出' : '🎟️ 抽獎籤'}
+                        </div>
+                    `;
+                    el.ticketsList.appendChild(card);
+                });
+            }
         }
 
         function escapeHtml(str) {
@@ -619,9 +688,9 @@
         function triggerDraw() {
             if (state.isDrawing) return;
 
-            // 週週只抽出一位幸運得獎者限制
-            if (state.winners.length >= 1) {
-                showToast('本週已抽出 1 位幸運得獎者囉！如需重新抽獎請點擊「重置紀錄」。', true);
+            // 每月只抽出兩位幸運得獎者限制
+            if (state.winners.length >= 2) {
+                showToast('本月已抽出 2 位幸運得獎者囉！如需重新抽獎請點擊「清除重抽」。', true);
                 return;
             }
 
@@ -633,17 +702,26 @@
                 return;
             }
 
-            state.isDrawing = true;
-            el.btnDraw.disabled = true;
-            el.btnDraw.textContent = '抽獎中...';
-            el.displayMain.classList.remove('animate-winner', 'text-amber-600', 'neon-text-gold');
-            el.displayMain.classList.add('text-slate-900');
-            el.stageBadge.textContent = '🔥 命運輪盤高速運轉中 🔥';
-            el.stageBadge.className = 'px-4 py-1.5 rounded-full bg-amber-100 border-2 border-amber-400 text-amber-900 text-xs sm:text-sm font-black tracking-widest animate-pulse';
+            // 預先決定最終得獎者（依填寫次數加權隨機抽籤：填寫 4 次 = 4 張籤，但抽中後全數排除不重複）
+            const totalWeight = pool.reduce((sum, p) => sum + (p.count || 1), 0);
+            let randomWeight = Math.random() * totalWeight;
+            let winner = pool[pool.length - 1];
+            for (const participant of pool) {
+                randomWeight -= (participant.count || 1);
+                if (randomWeight <= 0) {
+                    winner = participant;
+                    break;
+                }
+            }
 
-            // 預先決定最終得獎者
-            const winnerIndex = Math.floor(Math.random() * pool.length);
-            const winner = pool[winnerIndex];
+            // 建立展開後的籤筒陣列，讓拉霸機滾動時也能真實反映出現比例（填寫 4 次就會放入 4 張籤）
+            const ticketPool = [];
+            pool.forEach(p => {
+                const c = p.count || 1;
+                for (let i = 0; i < c; i++) {
+                    ticketPool.push(p);
+                }
+            });
 
             // 動畫參數：先快後慢的拉霸減速效果
             const totalSteps = 32;
@@ -652,7 +730,7 @@
             function runStep() {
                 step++;
                 if (step < totalSteps) {
-                    const randItem = pool[Math.floor(Math.random() * pool.length)];
+                    const randItem = ticketPool[Math.floor(Math.random() * ticketPool.length)];
                     el.displayMain.textContent = randItem.name;
                     el.displaySub.textContent = '抽獎進行中...';
                     
@@ -675,11 +753,11 @@
 
         function finalizeWinner(winner) {
             el.displayMain.textContent = winner.name;
-            el.displaySub.textContent = '🎉 恭喜成為本週唯一幸運得獎者！ 🎉';
+            el.displaySub.textContent = `🎉 恭喜成為本月第 ${state.winners.length + 1} 位幸運得獎者！ 🎉`;
             el.displayMain.classList.remove('text-slate-900');
             el.displayMain.classList.add('text-pink-600', 'neon-text-gold', 'animate-winner');
 
-            el.stageBadge.textContent = '🏆 本週幸運兒揭曉！ 🏆';
+            el.stageBadge.textContent = `🏆 已抽出 ${state.winners.length + 1} / 2 位幸運兒！ 🏆`;
             el.stageBadge.className = 'px-4 py-1.5 rounded-full bg-emerald-100 border-2 border-emerald-400 text-emerald-900 text-xs sm:text-sm font-black tracking-widest';
 
             // 紀錄得獎者
@@ -687,6 +765,7 @@
                 id: winner.id,
                 order: state.winners.length + 1,
                 name: winner.name,
+                rawName: winner.rawName || winner.name,
                 sub: '',
                 time: new Date().toLocaleTimeString('zh-TW', { hour12: false })
             });
@@ -695,8 +774,13 @@
             launchConfetti();
 
             state.isDrawing = false;
-            el.btnDraw.disabled = true;
-            el.btnDraw.textContent = '🎉 本週已抽出幸運兒！';
+            if (state.winners.length >= 2) {
+                el.btnDraw.disabled = true;
+                el.btnDraw.textContent = '🎉 本月 2 位已全數抽出！';
+            } else {
+                el.btnDraw.disabled = false;
+                el.btnDraw.textContent = '🎰 抽出第 2 位得獎者！';
+            }
             updateUI();
         }
 
@@ -752,6 +836,42 @@
             fetchGoogleSheet(state.sheetId, state.sheetName);
         });
 
+        // 一鍵封存本月資料 (開啟確認視窗)
+        el.btnArchive.addEventListener('click', () => {
+            el.archiveModal.classList.remove('hidden');
+            el.archiveModal.classList.add('flex');
+        });
+
+        el.btnCancelArchive.addEventListener('click', () => {
+            el.archiveModal.classList.add('hidden');
+            el.archiveModal.classList.remove('flex');
+        });
+
+        el.btnConfirmArchive.addEventListener('click', async () => {
+            el.archiveModal.classList.add('hidden');
+            el.archiveModal.classList.remove('flex');
+            el.btnArchive.disabled = true;
+            el.btnArchive.textContent = '⏳ 封存中...';
+            showToast('正在通知 Google 試算表執行封存，請稍候...');
+
+            try {
+                const res = await fetch(`${ARCHIVE_WEB_APP_URL}?action=archive`);
+                const data = await res.json();
+                if (data && data.success) {
+                    showToast(data.message || '封存成功！');
+                    fetchGoogleSheet(state.sheetId, state.sheetName);
+                } else {
+                    showToast((data && data.message) || '封存失敗，請確認試算表內是否有資料', true);
+                }
+            } catch (err) {
+                console.error('封存 API 呼叫失敗:', err);
+                showToast('封存連線失敗，請確認 Apps Script 已部署為「所有人」皆可存取並重新部署。', true);
+            } finally {
+                el.btnArchive.disabled = false;
+                el.btnArchive.textContent = '📦 一鍵封存本月';
+            }
+        });
+
         // 開關 Modal
         el.btnSettings.addEventListener('click', () => {
             el.modal.classList.remove('hidden');
@@ -783,19 +903,29 @@
                 return;
             }
             const lines = raw.split(/\r?\n/).map(l => l.trim()).filter(l => l !== '');
-            state.allParticipants = lines.map((line, i) => {
-                const parts = line.split(/[,，\t]/);
-                return {
-                    id: `manual_${i}_${parts[0]}`,
-                    name: parts[0].trim(),
-                    sub: ''
-                };
+            const nameCountMap = new Map();
+            const participants = [];
+            lines.forEach((line, i) => {
+                const rawName = line.split(/[,，\t]/)[0].trim().replace(/\s*\((?:第)?\d+.*?\)\s*$/, '').trim();
+                if (rawName) {
+                    const nth = (nameCountMap.get(rawName) || 0) + 1;
+                    nameCountMap.set(rawName, nth);
+                    participants.push({
+                        id: `manual_${i}_${rawName}_${nth}`,
+                        name: `${rawName} (第${nth}次)`,
+                        rawName: rawName,
+                        count: 1,
+                        nth: nth,
+                        sub: ''
+                    });
+                }
             });
+            state.allParticipants = participants;
             state.sourceLabel = '手動匯入';
             el.modal.classList.add('hidden');
             el.modal.classList.remove('flex');
             updateUI();
-            showToast(`已套用 ${state.allParticipants.length} 筆手動姓名名單！`);
+            showToast(`已套用 ${participants.length} 張抽獎籤（共 ${nameCountMap.size} 位不重複姓名）！`);
         });
 
         // 載入示範名單按鈕
@@ -830,23 +960,23 @@
             if (state.isDrawing) return;
             if (state.winners.length === 0) {
                 el.displayMain.textContent = '???';
-                el.displaySub.textContent = '點擊下方按鈕抽出本週幸運兒！';
+                el.displaySub.textContent = '點擊下方按鈕抽出本月幸運兒！';
                 el.btnDraw.disabled = false;
-                el.btnDraw.textContent = '🎰 抽出本週得獎者！';
+                el.btnDraw.textContent = '🎰 抽出本月得獎者！';
                 showToast('目前沒有得獎紀錄，可以直接抽獎！');
                 return;
             }
             state.winners = [];
             el.displayMain.textContent = '???';
-            el.displaySub.textContent = '紀錄已清除，點擊下方按鈕抽出本週幸運兒！';
+            el.displaySub.textContent = '紀錄已清除，點擊下方按鈕抽出本月幸運兒！';
             el.displayMain.classList.remove('animate-winner', 'text-pink-600', 'text-amber-600', 'neon-text-gold');
             el.displayMain.classList.add('text-slate-900');
-            el.stageBadge.textContent = '✨ 週週抽一位 • 準備就緒 ✨';
+            el.stageBadge.textContent = '✨ 每月抽兩位 • 準備就緒 ✨';
             el.stageBadge.className = 'px-4 py-1.5 rounded-full bg-amber-100 border-2 border-amber-300 text-amber-900 text-xs sm:text-sm font-black tracking-widest';
             el.btnDraw.disabled = false;
-            el.btnDraw.textContent = '🎰 抽出本週得獎者！';
+            el.btnDraw.textContent = '🎰 抽出本月得獎者！';
             updateUI();
-            showToast('已清除紀錄，可以重新抽出本週幸運兒！');
+            showToast('已清除紀錄，可以重新抽出本月 2 位幸運兒！');
         }
 
         el.btnResetWinners.addEventListener('click', resetWinnersAndUI);
